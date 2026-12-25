@@ -1,6 +1,6 @@
 ---
 name: embedded-linux-test
-description: Select and run embedded Linux regression tests and acceptance checks across host, emulation and device environments. Use to verify a fix or deliverable and distinguish executed coverage from hardware checks still needed.
+description: Plan acceptance checks before changing embedded Linux behavior. Use to verify a fix, review test changes or run regressions on the host, under emulation or on a device, including protocol and compatibility checks.
 ---
 
 # Embedded Linux test and acceptance
@@ -11,9 +11,14 @@ build or installation is evidence for only that step.
 
 ## Choose the observable check
 
-- Establish the original trigger, relevant initial state, expected result and
-  timeout/failure condition. For a regression, inspect the production path the
-  test executes and the dependencies its fixture replaces.
+- Before implementation, use the requirements, agreed design and actual callers
+  to pick a few observable cases. Record the input, initial state, expected
+  outcome, failure or timeout conditions, baseline behavior and test entrypoint.
+  Existing cases can serve as this record. When reviewing an existing change,
+  recover the expectations from the agreed behavior and a trusted baseline.
+- For a fix, reproduce the failure when possible and rerun the same case after
+  the change. Check that unaffected behavior still passes. Trace the production
+  path and the dependencies each fixture replaces.
 - Reuse existing tests that cover the changed behavior. Add a regression test only
   when a concrete uncovered failure warrants one; do not mirror implementation
   details or create a framework for a routine edit.
@@ -29,6 +34,26 @@ build or installation is evidence for only that step.
 
 For fixture boundaries, negative cases or device acceptance, read
 [acceptance checks](references/acceptance.md).
+
+## Replay protocol, compatibility and cross-component changes
+
+When any of these risks applies, preserve the inputs, fixture behavior and
+assertions from the agreed requirements or a trusted baseline. Keep them
+separate from edits to both the code and its tests. After the developer's
+tests, replay those cases against the integrated candidate. If the baseline
+tests or replay tools are unavailable, or the interface changed, use an
+independent fixture through a public entrypoint to check the same outcomes,
+side effects and recovery.
+
+If an existing test fails and its requirement still applies, investigate the
+production path first. Changes to an agreed design need explicit approval.
+
+For independent review, provide the original criteria, the complete diff and
+the replay evidence. Have someone who did not implement the change check
+whether edits to fixtures, mocks, timing, assertions, registration or skips
+removed coverage. For each replaced check, identify its equivalent, the
+independent evidence for correcting a faulty test, or the approval for a
+behavior change.
 
 ## Execute and reconcile
 
@@ -51,9 +76,10 @@ For fixture boundaries, negative cases or device acceptance, read
 
 ## Report coverage
 
-State which behavior passed or failed, which cases actually ran, what their
-fixtures replaced, and what remains unverified. For an expected failure or
-rollback, require both the intended failure and the specified recovered state.
+Identify the baseline and candidate. Report developer test results and any
+independent replay separately. State which cases ran, what passed or failed,
+what the fixtures replaced and what remains unverified. For an expected failure
+or rollback, verify the failure and the required recovery state.
 Do not turn an unexecuted acceptance plan into a successful result.
 
 Reuse evidence whose relevant code, artifact, configuration and environment are
